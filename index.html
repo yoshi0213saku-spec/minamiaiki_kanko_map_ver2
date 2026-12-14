@@ -428,6 +428,8 @@ function endPtr(e){
   }
 }
 view.addEventListener('pointerup',endPtr);
+/* スマホでタップ後に出る「おまけのクリック」が案内カードをすぐ閉じてしまうのを防ぐ */
+view.addEventListener('touchend',e=>{ if(e.cancelable) e.preventDefault(); },{passive:false});
 view.addEventListener('pointercancel',endPtr);
 view.addEventListener('wheel',e=>{
   e.preventDefault(); const r=view.getBoundingClientRect();
@@ -457,10 +459,12 @@ setTimeout(hideHint,6000);
 /* ===== 案内カード ===== */
 const sheet=document.getElementById('sheet'), sbody=document.getElementById('sbody'), scrim=document.getElementById('scrim');
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function openSheet(html){ sbody.innerHTML=html; sbody.scrollTop=0; sheet.classList.add('open'); scrim.classList.add('on'); sheet.setAttribute('aria-hidden','false'); }
+let openedAt=0;
+function openSheet(html){ openedAt=Date.now(); sbody.innerHTML=html; sbody.scrollTop=0; sheet.classList.add('open'); scrim.classList.add('on'); sheet.setAttribute('aria-hidden','false'); }
 function closeSheet(){ sheet.classList.remove('open'); scrim.classList.remove('on'); sheet.setAttribute('aria-hidden','true');
   document.querySelectorAll('.pin.hit').forEach(e=>e.classList.remove('hit')); }
-document.getElementById('close').onclick=closeSheet; scrim.onclick=closeSheet; document.getElementById('grip').onclick=closeSheet;
+function closeByTap(){ if(Date.now()-openedAt>500) closeSheet(); }
+document.getElementById('close').onclick=closeSheet; scrim.onclick=closeByTap; document.getElementById('grip').onclick=closeByTap;
 
 function openPlace(p){
   if(!p) return;
