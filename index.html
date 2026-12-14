@@ -100,6 +100,8 @@
   .acts a,.acts button{flex:1 1 46%;text-align:center;text-decoration:none;border:0;border-radius:12px;
     padding:12px 8px;font-size:15px;font-weight:700;cursor:pointer}
   .btn-g{background:var(--green);color:#fff}
+  .btn-listen{flex:1 1 100%!important;background:#e2582b;color:#fff;font-size:17px!important;padding:14px 8px!important}
+  .btn-listen.playing{background:#8a3a1d}
   .btn-w{background:#fff;color:var(--green-d);border:1.5px solid var(--green)!important}
   .note{font-size:12.5px;color:var(--sub);margin-top:12px}
 
@@ -469,7 +471,23 @@ const sheet=document.getElementById('sheet'), sbody=document.getElementById('sbo
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 let openedAt=0;
 function openSheet(html){ openedAt=Date.now(); sbody.innerHTML=html; sbody.scrollTop=0; sheet.classList.add('open'); scrim.classList.add('on'); sheet.setAttribute('aria-hidden','false'); }
-function closeSheet(){ sheet.classList.remove('open'); scrim.classList.remove('on'); sheet.setAttribute('aria-hidden','true');
+/* 音声案内：audio フォルダに「場所の英字名.mp3」があれば「音声で聞く」ボタンが出ます */
+let player=null;
+function stopAudio(){ if(player){ player.pause(); player=null; } }
+function setupAudio(p){
+  stopAudio();
+  const btn=document.getElementById('listen'); if(!btn) return;
+  const a=new Audio(); a.preload='metadata';
+  a.addEventListener('loadedmetadata',()=>{ if(player===a) btn.hidden=false; });
+  a.addEventListener('ended',()=>{ btn.textContent='▶ もう一度聞く'; btn.classList.remove('playing'); });
+  a.addEventListener('error',()=>{ btn.hidden=true; });
+  a.src='audio/'+p.id+'.mp3'; player=a;
+  btn.onclick=()=>{
+    if(a.paused){ a.play().then(()=>{ btn.textContent='❚❚ 止める'; btn.classList.add('playing'); }).catch(()=>{}); }
+    else { a.pause(); btn.textContent='▶ 続きを聞く'; btn.classList.remove('playing'); }
+  };
+}
+function closeSheet(){ stopAudio(); sheet.classList.remove('open'); scrim.classList.remove('on'); sheet.setAttribute('aria-hidden','true');
   document.querySelectorAll('.pin.hit').forEach(e=>e.classList.remove('hit')); }
 function closeByTap(){ if(Date.now()-openedAt>500) closeSheet(); }
 document.getElementById('close').onclick=closeSheet; scrim.onclick=closeByTap; document.getElementById('grip').onclick=closeByTap;
@@ -484,6 +502,7 @@ function openPlace(p){
   if(p.warn) h+=`<p style="font-size:14px;color:#a5432a">※奥三川湖と周辺の水路では魚をとることは禁止されています。</p>`;
   if(p.facts) h+=`<ul class="facts">${p.facts.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul>`;
   h+=`<div class="acts">`;
+  h+=`<button class="btn-listen" id="listen" hidden>▶ 音声で聞く</button>`;
   if(p.q) h+=`<a class="btn-g" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.q)}">Googleマップで見る</a>`;
   if(p.tel) h+=`<a class="btn-w" href="tel:${p.tel}">電話をかける</a>`;
   if(p.go) h+=`<button class="btn-w" data-go="${p.go}">ダム・湖の地図を見る</button>`;
@@ -491,6 +510,7 @@ function openPlace(p){
   h+=`</div>`;
   if(p.q) h+=`<div class="note">Googleマップは名前で検索します。山や小さな場所は正しく出ないことがあります。</div>`;
   openSheet(h);
+  setupAudio(p);
   sbody.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeSheet();showPage(b.dataset.go);});
   sbody.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{const q=byId[b.dataset.show];closeSheet();showPage(q.page);focusPlace(q);setTimeout(()=>openPlace(q),380);});
 }
