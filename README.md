@@ -1,0 +1,1 @@
+# minamiaiki_kanko_map_ver2
