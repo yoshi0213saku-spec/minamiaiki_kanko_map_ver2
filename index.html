@@ -55,6 +55,9 @@
   .hide-pins .photo{outline:none!important}
   .photo{outline:2px dashed rgba(226,88,43,.0)}
   body.flash .photo{outline-color:rgba(226,88,43,.75);transition:outline-color .3s}
+  .photo.lbl{border-radius:6px}
+  .photo.tap{background:rgba(255,210,63,.45)}
+  .hide-pins .photo.tap{background:rgba(255,210,63,.45)}
 
   /* 浮かぶボタン */
   .fab{position:fixed;z-index:15;right:12px;display:flex;flex-direction:column;gap:10px;
@@ -111,7 +114,7 @@
 </head>
 <body>
 <header>
-  <div class="ttl">南相木マップ <small>場所をタップすると案内が出ます</small></div>
+  <div class="ttl">南相木マップ <small>地名や印をタップすると案内</small></div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-p="p1">南相木村 全体</button>
     <button class="tab" role="tab" aria-selected="false" data-p="p2">南相木ダム・奥三川湖</button>
@@ -277,7 +280,38 @@ const PHOTO_AREAS = [
   ['p2','chui',75,1125,1570,1155],['p2','okumikawa',85,40,460,215]
 ];
 
-const CATNAME = {spot:'見どころ',water:'滝・水辺',mt:'山',info:'案内'};
+/* 地図に書かれた地名の文字（x1,y1,x2,y2）。ここをタップしても案内が出ます */
+const LABEL_AREAS = [
+  // 南相木村 全体：地図の中の地名
+  ['p1','fusen',485,215,557,242],['p1','mallet',543,240,634,259],['p1','niumi',558,296,637,316],
+  ['p1','suwa',688,349,762,371],['p1','yakuba',758,404,862,426],['p1','omika',590,409,701,436],
+  ['p1','minzoku',630,436,721,458],['p1','chigafuchi',843,459,935,486],['p1','tateiwataki',681,493,764,518],
+  ['p1','tateiwa',731,520,768,545],['p1','tateiwako',723,551,790,575],['p1','takimi',865,600,939,627],
+  ['p1','inukoro',741,649,846,678],['p1','ogura',963,420,1076,461],['p1','fudo',1096,451,1173,479],
+  ['p1','ippei',1177,580,1254,607],['p1','mineo',955,696,1068,738],['p1','sengataki',1113,758,1173,786],
+  ['p1','dam1',1246,746,1331,784],['p1','osutaka',1396,563,1496,603],['p1','tsutsujien',798,799,883,853],
+  ['p1','otoko',672,948,798,986],['p1','tengu',850,980,959,1019],
+  // 南相木村 全体：写真の下の名前
+  ['p1','asagi',204,351,329,377],['p1','fusen',224,540,299,563],['p1','omika',190,838,297,865],
+  ['p1','tateiwataki',257,1076,343,1104],['p1','tateiwa',535,912,584,936],['p1','tateiwako',543,1127,608,1156],
+  ['p1','tengu',907,1146,983,1164],['p1','takimi',904,170,1080,195],['p1','inukoro',1141,159,1234,185],
+  ['p1','fudo',1157,320,1234,347],['p1','chigafuchi',911,367,1004,393],['p1','ogura',1323,175,1399,197],
+  ['p1','shakunage',1476,167,1569,193],['p1','ippei',1499,788,1578,814],['p1','sengataki',1516,986,1577,1012],
+  // 南相木ダム・奥三川湖
+  ['p2','tamokuteki',552,127,633,159],['p2','tamokuteki',597,181,739,211],['p2','tunnel',896,277,985,304],
+  ['p2','tunnel',1337,230,1559,280],['p2','uzumaku',1131,294,1212,325],['p2','dam',1183,367,1252,397],
+  ['p2','okumikawa',1256,497,1333,527],['p2','hyakunen',1462,646,1539,672],['p2','yuhodo',1260,662,1450,705],
+  ['p2','okumikawa',1341,343,1531,385],['p2','tsutsujitoge',575,590,649,618],['p2','wa',807,609,888,640],
+  ['p2','soshi',740,703,795,731],['p2','azumaya',473,671,528,695],['p2','shakunageiwa',431,772,516,802],
+  ['p2','okumikawa',544,703,657,762],['p2','yuhodo',152,735,204,762],['p2','yuhodo',627,499,682,525],
+  ['p2','yuhodo',767,913,815,944],['p2','yuhodo',916,836,969,863],['p2','hyakunen',249,792,334,820],
+  ['p2','azumaya',310,823,366,846],['p2','kitanokubo',285,958,374,992],['p2','suiro',435,891,540,923],
+  ['p2','shusuiko',512,838,560,863],['p2','tenbodai',647,794,694,821],['p2','tenku',726,792,809,822],
+  ['p2','kanri',745,832,791,859],['p2','dam',843,747,924,802],['p2','kozui',936,681,981,705],
+  ['p2','uzumaku',987,756,1058,783],['p2','kaidan',981,792,1038,816]
+];
+
+const CATNAME ={spot:'見どころ',water:'滝・水辺',mt:'山',info:'案内'};
 const byId = Object.fromEntries(PLACES.map(p=>[p.id,p]));
 
 /* ===== 地図の表示・拡大 ===== */
@@ -291,8 +325,9 @@ function imgSize(page){ const im = stages[page].querySelector('img'); return {w:
 
 function buildLayer(page){
   const s = stages[page], P = PAGES[page];
-  PHOTO_AREAS.filter(a=>a[0]===page).forEach(([,id,x1,y1,x2,y2])=>{
-    const d=document.createElement('div'); d.className='photo'; d.dataset.id=id;
+  const areas = PHOTO_AREAS.map(a=>[...a,'photo']).concat(LABEL_AREAS.map(a=>[...a,'photo lbl']));
+  areas.filter(a=>a[0]===page).forEach(([,id,x1,y1,x2,y2,cls])=>{
+    const d=document.createElement('div'); d.className=cls; d.dataset.id=id;
     d.style.left=(x1/P.w*100)+'%'; d.style.top=(y1/P.h*100)+'%';
     d.style.width=((x2-x1)/P.w*100)+'%'; d.style.height=((y2-y1)/P.h*100)+'%';
     s.appendChild(d);
@@ -380,7 +415,8 @@ function endPtr(e){
     if(!moved){
       const el=document.elementFromPoint(e.clientX,e.clientY);
       const hit=el && el.closest('[data-id]');
-      if(hit){ openPlace(byId[hit.dataset.id]); }
+      if(hit){ if(hit.classList.contains('photo')){ hit.classList.add('tap'); setTimeout(()=>hit.classList.remove('tap'),450); }
+        openPlace(byId[hit.dataset.id]); }
       else {
         const now=Date.now(); const r=view.getBoundingClientRect();
         if(now-lastTap<320){ zoomAt(cur,e.clientX-r.left,e.clientY-r.top,2,true); lastTap=0; hideHint(); }
