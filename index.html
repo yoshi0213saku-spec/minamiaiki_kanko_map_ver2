@@ -25,6 +25,15 @@
   .tabs{display:flex;gap:4px;margin-top:8px}
   .tab{flex:1;border:0;background:rgba(255,255,255,.14);color:#fff;padding:9px 4px 10px;
     border-radius:10px 10px 0 0;font-size:14.5px;font-weight:700;cursor:pointer}
+  .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -12px;padding:10px 12px;background:var(--cream);
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;display:flex;align-items:center;gap:7px;border:2px solid #dfe2d8;background:#fff;color:#1f2a1c;
+    border-radius:999px;padding:7px 15px;font-size:15px;font-weight:700;cursor:pointer;min-height:40px}
+  .chip b{width:14px;height:14px;border-radius:50%;background:var(--c)}
+  .chip[aria-pressed="true"]{background:var(--green-d);border-color:var(--green-d);color:#fff}
+  .chip[aria-pressed="true"] b{box-shadow:0 0 0 2px #fff}
+  .pin.off{display:none}
   .tab[aria-selected="true"]{background:var(--cream);color:var(--green-d)}
 
   /* 地図 */
@@ -38,16 +47,10 @@
   .pin{position:absolute;width:0;height:0}
   .pin i{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
     transform:scale(var(--inv,1));display:block;cursor:pointer}
-  .pin i::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--orange);
+  .pin i::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--c,var(--orange));
     border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
-  .pin i::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid var(--orange);
+  .pin i::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid var(--c,var(--orange));
     opacity:.0;animation:pulse 2.4s infinite}
-  .pin.cat-water i::before{background:var(--blue)}
-  .pin.cat-water i::after{border-color:var(--blue)}
-  .pin.cat-mt i::before{background:#7a5a33}
-  .pin.cat-mt i::after{border-color:#7a5a33}
-  .pin.cat-info i::before{background:#2f8a5a}
-  .pin.cat-info i::after{border-color:#2f8a5a}
   @keyframes pulse{0%{transform:scale(.7);opacity:.8}70%{transform:scale(1.5);opacity:0}100%{opacity:0}}
   .pin.hit i::before{background:#ffd23f;border-color:#c33}
   .photo{position:absolute;border-radius:4px;cursor:pointer}
@@ -119,6 +122,7 @@
     <button class="tab" role="tab" aria-selected="true" data-p="p1">南相木村 全体</button>
     <button class="tab" role="tab" aria-selected="false" data-p="p2">南相木ダム・奥三川湖</button>
   </div>
+  <div class="chips" id="chips"></div>
 </header>
 
 <div id="view">
@@ -152,51 +156,51 @@ const PAGES = {
 };
 const PLACES = [
   // ---------- 南相木村 全体 ----------
-  {id:'fusen',page:'p1',name:'不戦の像',cat:'spot',pts:[[466,229]],photos:['fusen'],
+  {id:'fusen',page:'p1',name:'不戦の像',cat:'shrine',pts:[[466,229]],photos:['fusen'],
    text:['村の北西、佐久方面からの入口近くに立つ像です。'],q:'不戦の像 南相木村'},
-  {id:'mallet',page:'p1',name:'マレットゴルフ場',cat:'spot',pts:[[583,264]],
+  {id:'mallet',page:'p1',name:'マレットゴルフ場',cat:'facility',pts:[[583,264]],
    text:['村の北側、不戦の像の近くにあるマレットゴルフ場です。'],q:'南相木村 マレットゴルフ場'},
-  {id:'niumi',page:'p1',name:'新海神社',cat:'spot',pts:[[590,323]],
+  {id:'niumi',page:'p1',name:'新海神社',cat:'shrine',pts:[[590,323]],
    text:['村の中心部へ向かう道沿いにある神社です。'],q:'新海神社 南相木村'},
-  {id:'suwa',page:'p1',name:'諏訪神社',cat:'spot',pts:[[703,389]],
+  {id:'suwa',page:'p1',name:'諏訪神社',cat:'shrine',pts:[[703,389]],
    text:['役場の近くにある神社です。'],q:'諏訪神社 南相木村'},
-  {id:'yakuba',page:'p1',name:'南相木村役場',cat:'info',pts:[[750,417]],
+  {id:'yakuba',page:'p1',name:'南相木村役場',cat:'facility',pts:[[750,417]],
    text:['村の中心にある役場です。この地図をつくったのも南相木村役場です。'],
    facts:[['電話','0267-78-2121']],tel:'0267782121',q:'南相木村役場'},
-  {id:'omika',page:'p1',name:'おみかの滝',cat:'water',pts:[[710,422]],photos:['omika'],
+  {id:'omika',page:'p1',name:'おみかの滝',cat:'fall',pts:[[710,422]],photos:['omika'],
    text:['役場のすぐ近く、岩の間を細く流れ落ちる滝です。'],q:'おみかの滝 南相木村'},
-  {id:'minzoku',page:'p1',name:'民俗資料館',cat:'spot',pts:[[728,446]],
+  {id:'minzoku',page:'p1',name:'民俗資料館',cat:'facility',pts:[[728,446]],
    text:['役場のそばにある資料館です。'],q:'南相木村 民俗資料館'},
-  {id:'chigafuchi',page:'p1',name:'千ヶ淵の滝',cat:'water',pts:[[835,485]],photos:['chigafuchi'],
+  {id:'chigafuchi',page:'p1',name:'千ヶ淵の滝',cat:'fall',pts:[[835,485]],photos:['chigafuchi'],
    text:['役場から東へ、谷に入ったところにある滝です。'],q:'千ヶ淵の滝 南相木村'},
-  {id:'tateiwataki',page:'p1',name:'立岩の滝',cat:'water',pts:[[772,510]],photos:['tateiwa_taki'],
+  {id:'tateiwataki',page:'p1',name:'立岩の滝',cat:'fall',pts:[[772,510]],photos:['tateiwa_taki'],
    text:['立岩湖の近くにある滝です。'],q:'立岩の滝 南相木村'},
-  {id:'tateiwa',page:'p1',name:'立岩',cat:'spot',pts:[[781,533]],photos:['tateiwa'],
+  {id:'tateiwa',page:'p1',name:'立岩',cat:'shrine',pts:[[781,533]],photos:['tateiwa'],
    text:['緑の山の中にそびえ立つ大きな岩です。'],q:'立岩 南相木村'},
-  {id:'tateiwako',page:'p1',name:'立岩湖',cat:'water',pts:[[800,555]],photos:['tateiwako'],
+  {id:'tateiwako',page:'p1',name:'立岩湖',cat:'lake',pts:[[800,555]],photos:['tateiwako'],
    text:['立岩のふもとにある湖です。紅葉のころは水面に山の色が映ります。'],q:'立岩湖 南相木村'},
-  {id:'takimi',page:'p1',name:'南相木温泉 滝見の湯',cat:'spot',pts:[[849,631]],photos:['takimi'],
+  {id:'takimi',page:'p1',name:'南相木温泉 滝見の湯',cat:'facility',pts:[[849,631]],photos:['takimi'],
    text:['南相木温泉の日帰り温泉施設です。南相木ダム・奥三川湖へは、ここから車で約20分（約12km）です。'],
    q:'南相木温泉 滝見の湯'},
-  {id:'inukoro',page:'p1',name:'犬ころの滝',cat:'water',pts:[[852,653]],photos:['inukoro'],
+  {id:'inukoro',page:'p1',name:'犬ころの滝',cat:'fall',pts:[[852,653]],photos:['inukoro'],
    text:['滝見の湯のすぐ近くにある滝です。'],q:'犬ころの滝 南相木村'},
   {id:'ogura',page:'p1',name:'御座山（おぐらさん）',cat:'mt',pts:[[1060,395]],photos:['ogura','shakunage2'],
    text:['標高2112m。山頂からは遠くの山なみが見渡せます。','御座山コースは、栗生バス停から登山口まで歩いて約30分、登山口から山頂まで約2時間です。途中に不動の滝、鏡の岩場、御岳神社石宮があります。'],
    facts:[['標高','2112m'],['登山口→山頂','約2時間'],['栗生バス停→登山口','約30分']],q:'御座山'},
-  {id:'fudo',page:'p1',name:'不動の滝',cat:'water',pts:[[1085,465]],photos:['fudo'],
+  {id:'fudo',page:'p1',name:'不動の滝',cat:'fall',pts:[[1085,465]],photos:['fudo'],
    text:['御座山への登山道の途中にある滝です。岩肌を幾筋にも分かれて流れ落ちます。'],q:'不動の滝 南相木村'},
-  {id:'ippei',page:'p1',name:'一平の滝',cat:'water',pts:[[1175,572]],photos:['ippei'],
+  {id:'ippei',page:'p1',name:'一平の滝',cat:'fall',pts:[[1175,572]],photos:['ippei'],
    text:['村の東側、谷の奥にある滝です。'],q:'一平の滝 南相木村'},
   {id:'mineo',page:'p1',name:'峰雄山',cat:'mt',pts:[[1015,670]],
    text:['標高1631m。村の中央に位置する山です。'],facts:[['標高','1631m']],q:'峰雄山 南相木村'},
-  {id:'sengataki',page:'p1',name:'千ヶ滝',cat:'water',pts:[[1160,750]],photos:['sengataki'],
+  {id:'sengataki',page:'p1',name:'千ヶ滝',cat:'fall',pts:[[1160,750]],photos:['sengataki'],
    text:['南相木ダムへ向かう道の近くにある滝です。'],q:'千ヶ滝 南相木村'},
-  {id:'dam1',page:'p1',name:'南相木ダム',cat:'water',pts:[[1345,735]],photos:['tenba','uzumaku'],
+  {id:'dam1',page:'p1',name:'南相木ダム',cat:'lake',pts:[[1345,735]],photos:['tenba','uzumaku'],
    text:['標高1532m、大規模なダムとしては日本一高い場所にあるダムです。ダムにできた湖が奥三川湖です。','道の途中は冬期間通行止になります。'],
    facts:[['標高','1532m']],go:'p2',q:'南相木ダム'},
-  {id:'osutaka',page:'p1',name:'御巣鷹山トンネル',cat:'info',pts:[[1385,605]],
+  {id:'osutaka',page:'p1',name:'御巣鷹山トンネル',cat:'facility',pts:[[1385,605]],
    text:['南相木ダムの先、群馬県上野村へ抜けるトンネルです。一般車両は通行止です。'],q:'御巣鷹山トンネル'},
-  {id:'tsutsujien',page:'p1',name:'立原高原つつじ園',cat:'spot',pts:[[800,812]],photos:['tsutsuji','renge'],
+  {id:'tsutsujien',page:'p1',name:'立原高原つつじ園',cat:'nature',pts:[[800,812]],photos:['tsutsuji','renge'],
    text:['天狗山への登山口がある立原高原のつつじ園です。白樺の林の中に、だいだい色のつつじが咲きそろいます。'],
    q:'立原高原 南相木村'},
   {id:'otoko',page:'p1',name:'男山',cat:'mt',pts:[[732,925]],
@@ -205,61 +209,61 @@ const PLACES = [
   {id:'tengu',page:'p1',name:'天狗山',cat:'mt',pts:[[900,945]],photos:['tengu'],
    text:['標高1882m。山頂からは雲海が見られることがあります。','天狗山コースは立原高原の登山口から登ります。登山口から山頂まで、Aコース約2時間、Bコース約2時間、Cコース約1時間です。'],
    facts:[['標高','1882m'],['Aコース','約2時間'],['Bコース','約2時間'],['Cコース','約1時間']],q:'天狗山 長野県'},
-  {id:'asagi',page:'p1',name:'アサギマダラ',cat:'info',pts:[],photos:['asagi'],
+  {id:'asagi',page:'p1',name:'アサギマダラ',cat:'nature',pts:[],photos:['asagi'],
    text:['海を渡って旅をすることで知られるチョウです。南相木村でも花に集まる姿が見られます。'],nomap:true},
-  {id:'shakunage',page:'p1',name:'しゃくなげ',cat:'info',pts:[],photos:['shakunage1','shakunage2'],
+  {id:'shakunage',page:'p1',name:'しゃくなげ',cat:'nature',pts:[],photos:['shakunage1','shakunage2'],
    text:['村の山で見られる花です。地図の表紙にも飾られています。'],nomap:true},
 
   // ---------- 南相木ダム・奥三川湖 ----------
-  {id:'okumikawa',page:'p2',name:'奥三川湖',cat:'water',pts:[[520,700],[1370,540]],photos:['tsutsujitoge','yuhodo'],
+  {id:'okumikawa',page:'p2',name:'奥三川湖',cat:'lake',pts:[[520,700],[1370,540]],photos:['tsutsujitoge','yuhodo'],
    text:['南相木ダムによってできた湖です。湖のまわりには約5.5kmの遊歩道が整備されていて、ダムや周辺の森を楽しみながら散策できます。','天空の石広場、ウズマクヒロバへは車で行くことができます。'],
    facts:[['周回遊歩道','約5.5km（徒歩 約1時間30分）'],['役場から','約15km（車で約25分）'],['滝見の湯から','約12km（車で約20分）']],
    q:'奥三川湖',warn:true},
-  {id:'dam',page:'p2',name:'南相木ダム',cat:'water',pts:[[842,770],[1176,383]],photos:['tenba','uzumaku','kozui'],
+  {id:'dam',page:'p2',name:'南相木ダム',cat:'lake',pts:[[842,770],[1176,383]],photos:['tenba','uzumaku','kozui'],
    text:['岩石や土砂を積み上げて造られたロックフィルダムです。東京電力の揚水式発電所である神流川発電所の上部調整池（奥三川湖）として建設され、平成16年に完成しました。','南相木川の最上流部にあり、ダムの標高1532mは、大規模なダムとしては日本一高い場所です。'],
    facts:[['形式','ロックフィルダム'],['高さ','136m'],['幅','444m'],['標高','1532m'],['完成','平成16年']],q:'南相木ダム'},
-  {id:'tsutsujitoge',page:'p2',name:'ツツジ峠',cat:'spot',pts:[[595,575]],photos:['tsutsujitoge'],
+  {id:'tsutsujitoge',page:'p2',name:'ツツジ峠',cat:'nature',pts:[[595,575]],photos:['tsutsujitoge'],
    text:['奥三川湖の北岸、遊歩道沿いの峠です。湖に突き出た小さな半島が見えます。'],q:'奥三川湖'},
-  {id:'wa',page:'p2',name:'環の広場',cat:'spot',pts:[[800,625]],photos:['wa'],
+  {id:'wa',page:'p2',name:'環の広場',cat:'shrine',pts:[[800,625]],photos:['wa'],
    text:['ダムの北側、湖を見下ろす広場です。大きなタイヤのモニュメントがあります。'],q:'南相木ダム'},
-  {id:'soshi',page:'p2',name:'想思岩',cat:'spot',pts:[[758,690]],photos:['soshiiwa'],
+  {id:'soshi',page:'p2',name:'想思岩',cat:'shrine',pts:[[758,690]],photos:['soshiiwa'],
    text:['湖の東岸、ダムの近くにある岩です。'],q:'南相木ダム'},
-  {id:'azumaya',page:'p2',name:'あづまや',cat:'info',pts:[[470,682],[307,833]],
+  {id:'azumaya',page:'p2',name:'あづまや',cat:'facility',pts:[[470,682],[307,833]],
    text:['遊歩道の途中にある休憩所です。湖の北側と南西側の2か所にあります。'],q:'奥三川湖'},
-  {id:'shakunageiwa',page:'p2',name:'シャクナゲ岩',cat:'spot',pts:[[430,768]],photos:['shakunageiwa'],
+  {id:'shakunageiwa',page:'p2',name:'シャクナゲ岩',cat:'shrine',pts:[[430,768]],photos:['shakunageiwa'],
    text:['湖の西側、遊歩道沿いにある岩です。'],q:'奥三川湖'},
-  {id:'yuhodo',page:'p2',name:'遊歩道',cat:'info',pts:[[150,748],[625,512],[765,926]],photos:['yuhodo'],
+  {id:'yuhodo',page:'p2',name:'遊歩道',cat:'nature',pts:[[150,748],[625,512],[765,926]],photos:['yuhodo'],
    text:['奥三川湖を一周する遊歩道です。全長約5.5km、歩いて約1時間30分です。'],
    facts:[['距離','約5.5km'],['時間','徒歩 約1時間30分']],q:'奥三川湖'},
-  {id:'hyakunen',page:'p2',name:'百年の森広場',cat:'spot',pts:[[247,805]],photos:['hyakunen'],
+  {id:'hyakunen',page:'p2',name:'百年の森広場',cat:'shrine',pts:[[247,805]],photos:['hyakunen'],
    text:['湖のいちばん奥（西の端）にある広場です。近くにあづまやとトイレがあります。'],q:'奥三川湖'},
-  {id:'kitanokubo',page:'p2',name:'北の窪広場',cat:'spot',pts:[[284,972]],photos:['kitanokubo'],
+  {id:'kitanokubo',page:'p2',name:'北の窪広場',cat:'shrine',pts:[[284,972]],photos:['kitanokubo'],
    text:['湖の南西側、遊歩道沿いの広場です。'],q:'奥三川湖'},
-  {id:'suiro',page:'p2',name:'魚の住む水路',cat:'water',pts:[[432,906]],photos:['suiro'],
+  {id:'suiro',page:'p2',name:'魚の住む水路',cat:'lake',pts:[[432,906]],photos:['suiro'],
    text:['湖の南側にある、白い石で囲まれた水路です。'],q:'奥三川湖',warn:true},
-  {id:'shusuiko',page:'p2',name:'取水口',cat:'water',pts:[[507,851]],
+  {id:'shusuiko',page:'p2',name:'取水口',cat:'lake',pts:[[507,851]],
    text:['発電に使う水を取り入れるところです。'],q:'奥三川湖'},
-  {id:'tenbodai',page:'p2',name:'展望台',cat:'spot',pts:[[646,807]],
+  {id:'tenbodai',page:'p2',name:'展望台',cat:'shrine',pts:[[646,807]],
    text:['湖の南東側、天空の石広場の近くにある展望台です。'],q:'南相木ダム'},
-  {id:'tenku',page:'p2',name:'天空の石広場',cat:'spot',pts:[[721,807]],photos:['tenku'],
+  {id:'tenku',page:'p2',name:'天空の石広場',cat:'shrine',pts:[[721,807]],photos:['tenku'],
    text:['白い石が並ぶ広場です。車で行くことができ、近くに駐車場、トイレ、ダム管理所があります。'],q:'南相木ダム'},
-  {id:'kanri',page:'p2',name:'ダム管理所',cat:'info',pts:[[745,845]],
+  {id:'kanri',page:'p2',name:'ダム管理所',cat:'facility',pts:[[745,845]],
    text:['天空の石広場のそばにあります。駐車場とトイレがあります。'],q:'南相木ダム'},
-  {id:'kozui',page:'p2',name:'洪水吐',cat:'water',pts:[[935,692]],photos:['kozui'],
+  {id:'kozui',page:'p2',name:'洪水吐',cat:'lake',pts:[[935,692]],photos:['kozui'],
    text:['ダムの水があふれそうなときに、水を安全に流すための水路です。斜面を一直線に下っています。'],q:'南相木ダム'},
-  {id:'uzumaku',page:'p2',name:'ウズマクヒロバ',cat:'spot',pts:[[984,769],[1048,310]],photos:['uzumaku'],
+  {id:'uzumaku',page:'p2',name:'ウズマクヒロバ',cat:'shrine',pts:[[984,769],[1048,310]],photos:['uzumaku'],
    text:['ダムの下流側にある、うずまき模様の広場です。車で行くことができ、駐車場とトイレがあります。'],q:'南相木ダム'},
-  {id:'kaidan',page:'p2',name:'階段テラス',cat:'spot',pts:[[980,802]],
+  {id:'kaidan',page:'p2',name:'階段テラス',cat:'shrine',pts:[[980,802]],
    text:['ウズマクヒロバのそばにあるテラスです。遊歩道でダムの方へつながっています。'],q:'南相木ダム'},
-  {id:'tamokuteki',page:'p2',name:'多目的広場',cat:'spot',pts:[[543,142]],
+  {id:'tamokuteki',page:'p2',name:'多目的広場',cat:'shrine',pts:[[543,142]],
    text:['役場方面からダムへ向かう道の途中にある広場です。','この先の道は冬期間（12月〜4月）通行止になります。'],
    facts:[['冬期閉鎖','12月〜4月']],q:'南相木ダム'},
-  {id:'tunnel',page:'p2',name:'奥三川トンネル・御巣鷹山トンネル',cat:'info',pts:[[895,290],[1332,258]],
+  {id:'tunnel',page:'p2',name:'奥三川トンネル・御巣鷹山トンネル',cat:'facility',pts:[[895,290],[1332,258]],
    text:['ダムの北側を通る道のトンネルです。御巣鷹山トンネルは一般車両通行止です。'],q:'御巣鷹山トンネル'},
-  {id:'yosui',page:'p2',name:'揚水発電のしくみ',cat:'info',pts:[],
+  {id:'yosui',page:'p2',name:'揚水発電のしくみ',cat:'facility',pts:[],
    text:['揚水発電所は、発電所をはさんで上と下に2つの調整池を持っています。電気をたくさん使う昼間は、上の池から下の池へ水を落として発電します。電気の使用が少ない夜間は、下の池から上の池へ水をくみ上げ、昼間の発電に使えるように水をためておきます。','神流川発電所は、この地図がつくられた時点で、発電機1台で運転していて、将来は6台・最大出力282万キロワットの世界最大級の揚水発電所になる予定と書かれています。'],
    facts:[['見学の問い合わせ','上野村産業情報センター'],['電話','0274-20-7070']],tel:'0274207070',nomap:true},
-  {id:'chui',page:'p2',name:'ご注意',cat:'info',pts:[],
+  {id:'chui',page:'p2',name:'ご注意',cat:'lake',pts:[],
    text:['奥三川湖と周辺の水路では、魚をとることは禁止されています。','ダムの周辺は国有林のため、許可なく動植物をとることは禁止されています。'],nomap:true}
 ];
 
@@ -311,7 +315,11 @@ const LABEL_AREAS = [
   ['p2','uzumaku',987,756,1058,783],['p2','kaidan',981,792,1038,816]
 ];
 
-const CATNAME ={spot:'見どころ',water:'滝・水辺',mt:'山',info:'案内'};
+const CATS = {
+  shrine:{name:'神社・名所',c:'#e2582b'}, facility:{name:'温泉・施設',c:'#c2447e'}, fall:{name:'滝',c:'#2f86d6'},
+  lake:{name:'ダム・湖',c:'#2c5aa8'}, mt:{name:'山',c:'#6b5a48'}, nature:{name:'花・自然',c:'#d98a00'}
+};
+const CATNAME = Object.fromEntries(Object.entries(CATS).map(([k,v])=>[k,v.name]));
 const byId = Object.fromEntries(PLACES.map(p=>[p.id,p]));
 
 /* ===== 地図の表示・拡大 ===== */
@@ -333,7 +341,7 @@ function buildLayer(page){
     s.appendChild(d);
   });
   PLACES.filter(p=>p.page===page).forEach(p=>p.pts.forEach(([x,y])=>{
-    const d=document.createElement('div'); d.className='pin cat-'+p.cat; d.dataset.id=p.id;
+    const d=document.createElement('div'); d.className='pin cat-'+p.cat; d.dataset.id=p.id; d.dataset.cat=p.cat; d.style.setProperty('--c',CATS[p.cat].c);
     d.style.left=(x/P.w*100)+'%'; d.style.top=(y/P.h*100)+'%';
     d.innerHTML='<i title="'+p.name+'"></i>'; s.appendChild(d);
   }));
@@ -371,9 +379,9 @@ function focusPlace(p){
   if (!p.pts.length) return;
   const page=p.page, v=vsize(), m=imgSize(page), P=PAGES[page];
   const [x,y]=p.pts[0]; const s=st[page];
-  s.k = Math.max(s.k, fitScale(page)*2.6);
+  s.k = Math.max(s.k, fitScale(page)*4);
   const px = x/P.w*m.w*s.k, py=y/P.h*m.h*s.k;
-  s.x = v.w/2 - px; s.y = v.h*0.3 - py; clamp(page); animate(page, true);
+  s.x = v.w/2 - px; s.y = v.h*0.22 - py; clamp(page); animate(page, true);
   document.querySelectorAll('.pin.hit').forEach(e=>e.classList.remove('hit'));
   stages[page].querySelectorAll(`.pin[data-id="${p.id}"]`).forEach(e=>e.classList.add('hit'));
 }
@@ -470,7 +478,7 @@ function openPlace(p){
   if(!p) return;
   document.querySelectorAll('.pin.hit').forEach(e=>e.classList.remove('hit'));
   stages[p.page].querySelectorAll(`.pin[data-id="${p.id}"]`).forEach(e=>e.classList.add('hit'));
-  let h=`<div class="kind">${CATNAME[p.cat]}</div><h2>${esc(p.name)}</h2>`;
+  let h=`<div class="kind"><b style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:${CATS[p.cat].c}"></b>${CATNAME[p.cat]}</div><h2>${esc(p.name)}</h2>`;
   if(p.photos&&p.photos.length) h+=`<div class="pics">${p.photos.map(k=>`<img src="${IMG[k]}" alt="${esc(p.name)}の写真">`).join('')}</div>`;
   h+=p.text.map(t=>`<p>${esc(t)}</p>`).join('');
   if(p.warn) h+=`<p style="font-size:14px;color:#a5432a">※奥三川湖と周辺の水路では魚をとることは禁止されています。</p>`;
@@ -491,8 +499,8 @@ function openList(){
   let h=`<h2>場所の一覧</h2><div class="list">`;
   [['p1','南相木村 全体'],['p2','南相木ダム・奥三川湖']].forEach(([pg,title])=>{
     h+=`<h3>${title}</h3><ul>`;
-    PLACES.filter(p=>p.page===pg).forEach(p=>{
-      const th=p.photos&&p.photos[0]?`<img src="${IMG[p.photos[0]]}" alt="">`:`<span class="dot">${{spot:'📍',water:'💧',mt:'⛰',info:'ℹ️'}[p.cat]}</span>`;
+    PLACES.filter(p=>p.page===pg && (filt==='all'||p.cat===filt)).forEach(p=>{
+      const th=p.photos&&p.photos[0]?`<img src="${IMG[p.photos[0]]}" alt="">`:`<span class="dot"><b style="width:14px;height:14px;border-radius:50%;background:${CATS[p.cat].c}"></b></span>`;
       h+=`<li><button data-id="${p.id}">${th}<span>${esc(p.name)}</span></button></li>`;
     });
     h+=`</ul>`;
@@ -505,6 +513,18 @@ function openList(){
     if(p.pts.length){ focusPlace(p); setTimeout(()=>openPlace(p),380); } else openPlace(p);
   });
 }
+
+/* 分類で絞り込み */
+let filt='all';
+const chips=document.getElementById('chips');
+chips.innerHTML=`<button class="chip" data-c="all" aria-pressed="true">すべて</button>`+
+  Object.entries(CATS).map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="false" style="--c:${v.c}"><b></b>${v.name}</button>`).join('');
+chips.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+  filt=b.dataset.c;
+  chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('.pin').forEach(e=>e.classList.toggle('off', filt!=='all' && e.dataset.cat!==filt));
+  if(!pinsOn){ pinsOn=true; view.classList.remove('hide-pins'); document.getElementById('bPins').classList.remove('off'); }
+});
 
 /* 起動 */
 buildLayer('p1'); buildLayer('p2');
