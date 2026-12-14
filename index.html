@@ -34,6 +34,36 @@
   header{position:fixed;inset:0 0 auto 0;z-index:20;background:var(--green);color:#fff;
     padding:calc(env(safe-area-inset-top) + 8px) 12px 0;box-shadow:0 2px 8px rgba(0,0,0,.18)}
   .ttl{display:flex;align-items:baseline;gap:8px;font-size:19px;font-weight:700;letter-spacing:.06em}
+  .ttl{white-space:nowrap;align-items:center}
+  @media(max-width:480px){.ttl small{display:none}.ttl{justify-content:space-between}}
+  .ttl small{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hbtn{flex:none;align-self:center;display:flex;align-items:center;gap:5px;border:0;border-radius:999px;background:#f7d52e;
+    color:#264f2a;font-size:14px;font-weight:700;padding:7px 12px;cursor:pointer;letter-spacing:0}
+  .hbtn svg{width:18px;height:18px}
+  .welcome h2{margin-bottom:6px}
+  .welcome .lead{font-size:15px;color:var(--sub);margin-bottom:12px}
+  .howto{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+  .howto li{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.55}
+  .howto b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .about{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+  .about h3{margin:0 0 8px;font-size:17px;color:#264f2a}
+  .about .loc{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  @media(min-width:560px){.about .loc{grid-template-columns:200px minmax(0,1fr);align-items:start}}
+  .about p{font-size:15px;margin:0 0 8px}
+  .facts2{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+  .facts2 li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.5}
+  .facts2 b{color:var(--sub);font-weight:400}
+  .about a{display:inline-block;margin-top:10px;color:var(--green-d);font-weight:700;font-size:15px}
+  .src{font-size:12.5px;color:var(--sub);margin-top:6px}
+  .audio-box{background:#fff7d1;border:2px solid #f0d35a;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+  .audio-box h3{margin:0 0 6px;font-size:17px;color:#264f2a;display:flex;align-items:center;gap:6px}
+  .audio-box h3 svg{width:22px;height:22px}
+  .audio-box p{font-size:15px;margin:0 0 10px}
+  .alist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .alist button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:#fff;border:1px solid #e8d98a;border-radius:12px;padding:6px;cursor:pointer;font-size:14.5px;min-height:50px}
+  .alist img{width:42px;height:38px;object-fit:cover;border-radius:7px;flex:none}
+  .alist .play{flex:none;width:26px;height:26px;border-radius:50%;background:#e2582b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;margin-left:auto}
+  .soon{font-size:14px;color:var(--sub);background:#fff;border-radius:10px;padding:8px 10px}
   .ttl small{font-size:12px;font-weight:400;opacity:.85;letter-spacing:0}
   .tabs{display:flex;gap:4px;margin-top:8px}
   .tab{flex:1;border:0;background:rgba(255,255,255,.14);color:#fff;padding:9px 4px 10px;
@@ -132,7 +162,7 @@
 </head>
 <body>
 <header>
-  <div class="ttl">南相木マップ <small>地名や印をタップすると案内</small></div>
+  <div class="ttl">南相木マップ <small>地名や印をタップすると案内</small><button id="bAudio" class="hbtn" aria-label="村の紹介と音声案内"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>村の案内</button></div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-p="p1">南相木村 全体</button>
     <button class="tab" role="tab" aria-selected="false" data-p="p2">南相木ダム・奥三川湖</button>
@@ -559,11 +589,75 @@ chips.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
   if(!pinsOn){ pinsOn=true; view.classList.remove('hide-pins'); document.getElementById('bPins').classList.remove('off'); }
 });
 
+/* 使い方と名所の音声案内（トップの案内） */
+const AUDIO=new Set();
+const ORDER=['omika','tateiwa','tateiwako','takimi','ogura','tengu','tsutsujien','dam','okumikawa','tenku','uzumaku'];
+function probeAudio(){
+  const ids=[...new Set(PLACES.map(p=>p.id))];
+  return Promise.all(ids.map(id=>fetch('audio/'+id+'.mp3',{method:'HEAD'})
+    .then(r=>{ if(r.ok) AUDIO.add(id); }).catch(()=>{})));
+}
+const audioReady=probeAudio();
+function audioPlaces(){
+  const list=PLACES.filter(p=>AUDIO.has(p.id));
+  return list.sort((a,b)=>{const ia=ORDER.indexOf(a.id),ib=ORDER.indexOf(b.id);return (ia<0?99:ia)-(ib<0?99:ib);});
+}
+function openWelcome(){
+  const sp='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  let h=`<div class="welcome"><h2>南相木村 観光マップ</h2>
+  <p class="lead">役場のパンフレット「南相木マップ」の絵地図で、村の名所をめぐれます。</p>
+<div class="about"><h3>南相木村の位置と概要</h3>
+  <div class="loc"><svg viewBox="0 0 308 376" role="img" aria-label="長野県の中の南相木村のおおよその位置" style="width:100%;max-width:360px;display:block;margin:0 auto"><polygon points="195,17 218,32 248,60 233,106 248,125 228,149 243,180 228,218 202,236 177,231 158,249 143,292 127,329 93,357 72,339 60,311 38,273 38,227 68,190 83,143 90,97 98,60 127,41 158,32" fill="#cfe5c3" stroke="#3d6b3a" stroke-width="3" stroke-linejoin="round"/><text x="78" y="199" font-size="22" fill="#3d6b3a" font-weight="700">長野県</text><circle cx="164" cy="87" r="4" fill="#5d6b58"/><text x="156" y="91" font-size="15" fill="#4a5446" text-anchor="end">長野市</text><circle cx="131" cy="164" r="4" fill="#5d6b58"/><text x="123" y="168" font-size="15" fill="#4a5446" text-anchor="end">松本市</text><circle cx="207" cy="162" r="4" fill="#5d6b58"/><text x="199" y="166" font-size="15" fill="#4a5446" text-anchor="end">佐久市</text><circle cx="225" cy="143" r="4" fill="#5d6b58"/><text x="217" y="147" font-size="15" fill="#4a5446" text-anchor="end">軽井沢町</text><text x="277" y="125" font-size="16" fill="#8a8a7a" text-anchor="middle">群馬県</text><text x="202" y="283" font-size="16" fill="#8a8a7a" text-anchor="middle">山梨県</text><text x="277" y="258" font-size="16" fill="#8a8a7a" text-anchor="middle">埼玉県</text><circle cx="218" cy="197" r="15" fill="#e2582b" opacity=".25"/><circle cx="218" cy="197" r="8" fill="#e2582b" stroke="#fff" stroke-width="3"/><text x="203" y="232" font-size="19" font-weight="700" fill="#c2401a" text-anchor="end">南相木村</text></svg>
+  <div><p>長野県の東南のはし、群馬県との県境にある山あいの村です。千曲川の源流にあたる、水源の森に囲まれています。</p>
+  <ul class="facts2">
+    <li><b>所在地</b><span>長野県南佐久郡南相木村</span></li>
+    <li><b>面積</b><span>66.05km²（およそ9割が山林）</span></li>
+    <li><b>人口</b><span>約950人（2023年4月1日時点）</span></li>
+    <li><b>標高</b><span>集落はおよそ1,000m</span></li>
+    <li><b>川と集落</b><span>南相木川が東から北西へ流れ、川沿いに10の集落があります</span></li>
+    <li><b>山</b><span>北に御座山（2,112m）、南に天狗山（1,882m）、中央に峰雄山（1,631m）</span></li>
+    <li><b>気候</b><span>年平均気温は約9℃。夏も朝晩は涼しく、1〜2月は−15℃になることもあります</span></li>
+    <li><b>交通</b><span>JR小海線の小海駅から村営バス（南相木線）</span></li>
+  </ul>
+  <a href="https://www.google.com/maps/search/?api=1&query=%E5%8D%97%E7%9B%B8%E6%9C%A8%E6%9D%91" target="_blank" rel="noopener">Googleマップで村の位置を見る →</a>
+  <div class="src">数字は長野県・南相木村の資料によります。位置図はおおよその形です。</div></div></div></div>
+    <div class="audio-box"><h3>${sp}名所の音声案内</h3>
+  <p>名所をタップして、案内カードの「▶ 音声で聞く」を押すと、その場所の紹介を声で聞けます。聞きたい所だけ、好きな順に聞いてください。</p>`;
+  const list=audioPlaces();
+  if(list.length){
+    h+=`<ul class="alist">${list.map(p=>{
+      const th=p.photos&&p.photos[0]?`<img src="${IMG[p.photos[0]]}" alt="">`:'';
+      return `<li><button data-aid="${p.id}">${th}<span>${esc(p.name)}</span><span class="play">▶</span></button></li>`;}).join('')}</ul>`;
+  } else {
+    h+=`<div class="soon">音声案内は準備中です。できた場所から順に聞けるようになります。</div>`;
+  }
+  h+=`</div>
+  <ul class="howto">
+    <li><b>1</b><span>地図の地名・写真・丸い印をタップすると、写真と案内が出ます。</span></li>
+    <li><b>2</b><span>2本指で広げると拡大、1本指で地図を動かせます。</span></li>
+    <li><b>3</b><span>上のボタンで「滝」「山」などの分類にしぼれます。右下の「一覧」からも探せます。</span></li>
+  </ul>
+  <div class="acts"><button class="btn-g" id="wStart">地図を見る</button></div></div>`;
+  openSheet(h);
+  document.getElementById('wStart').onclick=closeSheet;
+  sbody.querySelectorAll('[data-aid]').forEach(b=>b.onclick=()=>{
+    const p=byId[b.dataset.aid];
+    if(p.page!==cur) showPage(p.page);
+    if(p.pts.length) focusPlace(p);
+    openPlace(p);
+    const btn=document.getElementById('listen');
+    if(player){ player.play().then(()=>{ if(btn){btn.hidden=false;btn.textContent='❚❚ 止める';btn.classList.add('playing');} }).catch(()=>{}); }
+  });
+}
+document.getElementById('bAudio').onclick=()=>audioReady.then(openWelcome);
+
 /* 起動 */
 buildLayer('p1'); buildLayer('p2');
 function init(){ fit('p1',false); }
 const im1=stages.p1.querySelector('img');
 if(im1.complete) init(); else im1.onload=init;
+(function(){ let seen=false; try{ seen=localStorage.getItem('mamap_welcome')==='1'; localStorage.setItem('mamap_welcome','1'); }catch(e){}
+  if(!seen) audioReady.then(()=>setTimeout(openWelcome,400)); })();
 stages.p2.querySelector('img').onload=()=>{ if(cur==='p2') fit('p2',false); };
 window.addEventListener('resize',()=>{ Object.keys(st).forEach(k=>{ if(st[k]) {clamp(k);} }); if(st[cur]) apply(cur); });
 document.body.classList.add('flash'); setTimeout(()=>document.body.classList.remove('flash'),1800);
