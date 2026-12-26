@@ -329,7 +329,7 @@ PLACES.forEach(p=>{ if(p.page==='p1') p.pts=p.pts.map(([x,y])=>T1(x,y)); });
 LABEL_AREAS.forEach(r=>{ if(r[0]==='p1'){ const [x1,y1]=T1(r[2],r[3]), [x2,y2]=T1(r[4],r[5]); r[2]=x1;r[3]=y1;r[4]=x2;r[5]=y2; } });
 
 /* 音声解説がある名所（原稿のある名所） */
-const NARR=new Set(['fusen','niumi','suwa','yakuba','omika','minzoku','jogenji','chigafuchi','tateiwataki','tateiwa','tateiwako','takimi','inukoro','ogura','mineo','dam1','tsutsujien','otoko','tengu','asagi','shakunage']);
+const NARR=new Set(['pachamama','tateiwaso','fusen','niumi','suwa','yakuba','omika','minzoku','jogenji','chigafuchi','tateiwataki','tateiwa','tateiwako','takimi','inukoro','ogura','mineo','dam1','tsutsujien','otoko','tengu','asagi','shakunage']);
 
 const CATS = {
   shrine:{name:'神社・名所',c:'#e2582b'}, facility:{name:'温泉・施設',c:'#c2447e'}, fall:{name:'滝',c:'#2f86d6'},
